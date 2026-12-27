@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Фізика 7 клас | Рівномірний рух по колу. Період обертання</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --secondary: #4f46e5;
+    --accent: #0d9488;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --danger: #dc2626;
+    --warning: #d97706;
+    --success: #16a34a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+  }
+  /* Fixed Topbar */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0;
+    background: #fff;
+    border-bottom: 2px solid var(--border);
+    z-index: 1000;
+    padding: 10px 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    display: none;
+  }
+  .topbar-inner {
+    max-width: 1050px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .brand { font-weight: 700; color: var(--primary); font-size: 1rem; }
+  .timer-box {
+    display: flex; align-items: center; gap: 8px;
+    background: #eff6ff; color: var(--primary-dark);
+    padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 1.05rem;
+    border: 1px solid #bfdbfe;
+  }
+  .timer-box.warning { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+  .timer-box.danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
+  .violation-badge {
+    font-size: 0.85rem; padding: 4px 10px; border-radius: 999px;
+    background: #f1f5f9; color: var(--muted); font-weight: 600;
+  }
+  .violation-badge.bad { background: #fee2e2; color: var(--danger); }
+  .progress-wrap { max-width: 1050px; margin: 8px auto 0; }
+  .progress-track { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); width: 0%; transition: width 0.4s ease; }
+
+  /* Layout */
+  .container { max-width: 980px; margin: 0 auto; padding: 24px 16px 60px; }
+  .container.with-topbar { padding-top: 100px; }
+
+  /* Start Card */
+  .start-card {
+    max-width: 660px; margin: 40px auto; background: var(--card);
+    border-radius: 16px; padding: 36px; border: 1px solid var(--border);
+    box-shadow: 0 10px 30px rgba(15,23,42,0.08);
+  }
+  .start-card h1 { font-size: 1.65rem; color: var(--primary-dark); margin-bottom: 8px; line-height: 1.3; }
+  .subtitle { color: var(--muted); margin-bottom: 24px; font-size: 1rem; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.95rem; }
+  .form-group input {
+    width: 100%; padding: 12px 14px; border: 1.5px solid var(--border);
+    border-radius: 10px; font-size: 1rem; outline: none; transition: border 0.2s;
+    user-select: text; -webkit-user-select: text;
+  }
+  .form-group input:focus { border-color: var(--primary); }
+  .rules-box {
+    background: #fef9c3; border: 1px solid #fde047; border-radius: 12px;
+    padding: 14px 18px; margin: 20px 0; font-size: 0.92rem; color: #713f12;
+  }
+  .rules-box ul { margin-left: 18px; margin-top: 6px; }
+
+  /* Stage Pills */
+  .stage-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; justify-content: center; }
+  .stage-pill {
+    padding: 7px 14px; border-radius: 999px; font-size: 0.88rem; font-weight: 600;
+    background: #e2e8f0; color: var(--muted); border: none; cursor: pointer; transition: all 0.2s;
+  }
+  .stage-pill.active { background: var(--primary); color: #fff; }
+  .stage-pill.done { background: #dcfce7; color: #166534; }
+
+  /* Stages & Cards */
+  .stage { display: none; animation: fadeIn 0.3s ease; }
+  .stage.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .card {
+    background: var(--card); border-radius: 16px; padding: 28px;
+    border: 1px solid var(--border); margin-bottom: 20px;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.04);
+  }
+  h2 { font-size: 1.48rem; color: var(--primary-dark); margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+  h3 { font-size: 1.15rem; color: var(--secondary); margin: 18px 0 10px; }
+  p { margin-bottom: 12px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 22px; border-radius: 10px; border: none;
+    font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: #0f766e; }
+  .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+  .btn-outline:hover { background: #eff6ff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-sm { padding: 8px 14px; font-size: 0.9rem; }
+  .nav-buttons { display: flex; justify-content: space-between; margin-top: 24px; gap: 12px; flex-wrap: wrap; }
+
+  /* Formula & Info */
+  .formula-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 16px 0; }
+  .formula-card { padding: 16px; border-radius: 12px; border-left: 5px solid var(--primary); background: #eff6ff; }
+  .formula-card.indigo { border-color: var(--secondary); background: #eef2ff; }
+  .formula-card.teal { border-color: var(--accent); background: #f0fdfa; }
+  .formula-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
+  .formula-math { font-size: 1.25rem; font-weight: 700; font-family: "Cambria Math", Georgia, serif; margin: 6px 0; color: #0f172a; }
+  .formula-desc { font-size: 0.88rem; color: var(--muted); }
+  .info-box { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 12px; padding: 16px; margin: 16px 0; }
+  .warn-box { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 16px; margin: 16px 0; }
+
+  /* Video links */
+  .video-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 18px; }
+
+  /* Simulator */
+  .sim-layout { display: grid; grid-template-columns: 1fr 290px; gap: 18px; align-items: center; }
+  @media (max-width: 720px) { .sim-layout { grid-template-columns: 1fr; } }
+  canvas.sim-canvas {
+    width: 100%; border: 1px solid var(--border); border-radius: 12px;
+    background: #fff; display: block;
+  }
+  .sim-panel { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .sim-panel label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; margin-top: 10px; }
+  .sim-panel input[type="range"] { width: 100%; }
+  .sim-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 14px; }
+  .stat-tile { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+  .stat-label { font-size: 0.8rem; color: var(--muted); }
+  .stat-val { font-size: 1.15rem; font-weight: 700; color: var(--primary-dark); }
+
+  /* Exercises */
+  .exercise-block { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .ex-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--border); flex-wrap: wrap; }
+  .ex-row:last-child { border-bottom: none; }
+  .ex-input, select.ex-select {
+    padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 0.96rem; user-select: text; -webkit-user-select: text;
+  }
+  .ex-input { width: 110px; }
+  .feedback { margin-top: 10px; font-weight: 600; font-size: 0.94rem; }
+  .feedback.ok { color: var(--success); }
+  .feedback.err { color: var(--danger); }
+
+  /* Quiz */
+  .quiz-q { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .quiz-q p { font-weight: 600; margin-bottom: 10px; }
+  .quiz-option {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; cursor: pointer;
+  }
+  .quiz-option:hover { background: #eff6ff; }
+  .quiz-option input { transform: scale(1.15); }
+
+  /* Report */
+  .report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 18px 0; }
+  .report-item { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; }
+  .report-num { font-size: 1.9rem; font-weight: 800; color: var(--primary-dark); }
+  .review-item { padding: 12px 14px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid var(--danger); background: #fef2f2; font-size: 0.94rem; }
+  .review-item.ok { border-color: var(--success); background: #f0fdf4; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+    display: none; align-items: center; justify-content: center; z-index: 2000; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #fff; border-radius: 16px; padding: 28px; max-width: 440px; width: 100%; text-align: center; }
+  .modal h3 { color: var(--danger); margin-bottom: 10px; }
+
+  @media print {
+    .topbar, .stage-nav, .nav-buttons, .no-print { display: none !important; }
+    .container { padding-top: 10px !important; }
+    .stage { display: none !important; }
+    #stage-6 { display: block !important; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Fixed Topbar -->
+<div class="topbar" id="topbar">
+  <div class="topbar-inner">
+    <div class="brand">Фізика 7 клас • Рівномірний рух по колу. Період обертання</div>
+    <div class="violation-badge" id="violationBadge">Порушень: 0</div>
+    <div class="timer-box" id="timerBox">⏱ <span id="timerDisplay">45:00</span></div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</div>
+
+<!-- Start Screen -->
+<div class="container" id="startScreen">
+  <div class="start-card">
+    <h1>Рівномірний рух матеріальної точки по колу. Період обертання</h1>
+    <p class="subtitle">Фізика, 7 клас • Підручник В. Г. Бар’яхтара, С. О. Довгого • Тривалість: 45 хвилин</p>
+    <div class="form-group">
+      <label for="studentName">Прізвище та ім’я учня:</label>
+      <input type="text" id="studentName" placeholder="Наприклад: Коваленко Іван">
+    </div>
+    <div class="form-group">
+      <label for="studentClass">Клас:</label>
+      <input type="text" id="studentClass" placeholder="Наприклад: 7-В">
+    </div>
+    <div class="rules-box">
+      <strong>⚠️ Правила проходження уроку (Анти-чит):</strong>
+      <ul>
+        <li>Копіювання, виділення тексту та права кнопка миші вимкнені.</li>
+        <li>Перемикання вкладок або згортання браузера фіксується у фінальному звіті.</li>
+        <li>Після завершення 45 хвилин тест автоматично відправляється на перевірку.</li>
+        <li>Для перегляду навчальних відео на YouTube передбачено безпечний режим (пауза детектора на 3 хв).</li>
+      </ul>
+    </div>
+    <button class="btn btn-primary" style="width:100%;" onclick="startLesson()">Почати урок (45 хв)</button>
+  </div>
+</div>
+
+<!-- Main Lesson Area -->
+<div class="container with-topbar" id="lessonArea" style="display:none;">
+  <div class="stage-nav" id="stageNav">
+    <button class="stage-pill active" onclick="goStage(1)">1. Вступ (3 хв)</button>
+    <button class="stage-pill" onclick="goStage(2)">2. Конспект (8 хв)</button>
+    <button class="stage-pill" onclick="goStage(3)">3. Симулятор (12 хв)</button>
+    <button class="stage-pill" onclick="goStage(4)">4. Вправи (10 хв)</button>
+    <button class="stage-pill" onclick="goStage(5)">5. Тест (10 хв)</button>
+    <button class="stage-pill" onclick="goStage(6)">6. Звіт (2 хв)</button>
+  </div>
+
+  <!-- STAGE 1 -->
+  <section class="stage active" id="stage-1">
+    <div class="card">
+      <h2>🎯 Етап 1. Вступ та мотивація</h2>
+      <p>Вітаємо, <strong id="greetName"></strong>! Досі ми вивчали прямолінійний рух. Але навколо нас величезна кількість тіл рухається по колу:</p>
+      <ul style="margin-left:22px; margin-bottom:14px;">
+        <li>Земля обертається навколо Сонця, а Місяць — навколо Землі;</li>
+        <li>стрілки на циферблаті годинника;</li>
+        <li>кабінки колеса огляду та лопаті вентилятора;</li>
+        <li>точка на ободі велосипедного колеса.</li>
+      </ul>
+      <div class="info-box">
+        <strong>Мета сьогоднішнього уроку:</strong> дізнатися, що таке рівномірний рух по колу, вивчити нову фізичну величину — <strong>період обертання</strong>, та навчитися розв’язувати базові задачі.
+      </div>
+      <div class="nav-buttons">
+        <span></span>
+        <button class="btn btn-primary" onclick="goStage(2)">Далі: Короткий конспект →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 2 -->
+  <section class="stage" id="stage-2">
+    <div class="card">
+      <h2>📘 Етап 2. Короткий конспект і теорія</h2>
+      <p><strong>Рівномірний рух по колу</strong> — це такий криволінійний рух, під час якого тіло за будь-які рівні інтервали часу проходить однакові шляхи. Траєкторією такого руху є коло радіуса <em>R</em>, а довжина одного повного кола дорівнює <strong>l = 2πR</strong> (де π ≈ 3,14).</p>
+
+      <div class="formula-grid">
+        <div class="formula-card">
+          <div class="formula-title">Період обертання (T)</div>
+          <div class="formula-math">T = t / N</div>
+          <div class="formula-desc">Час одного повного оберту. <em>t</em> — час спостереження, <em>N</em> — кількість повних обертів.</div>
+        </div>
+        <div class="formula-card indigo">
+          <div class="formula-title">Одиниці вимірювання</div>
+          <div class="formula-math">[T] = с (секунда)</div>
+          <div class="formula-desc">Основна одиниця в СІ — секунда. Також використовують: хв, год, доби, роки.</div>
+        </div>
+        <div class="formula-card teal">
+          <div class="formula-title">Похідні формули</div>
+          <div class="formula-math">t = N · T &nbsp;|&nbsp; N = t / T</div>
+          <div class="formula-desc">Час для <em>N</em> обертів та кількість обертів за час <em>t</em>.</div>
+        </div>
+      </div>
+
+      <div class="warn-box">
+        <strong>💡 Запам’ятайте:</strong> якщо тіло робить 1 оберт за 10 секунд, то його період <em>T = 10 с</em>. За 30 секунд воно зробить <em>N = 30 / 10 = 3 оберти</em>.
+      </div>
+      <div class="nav-buttons">
+        <button class="btn btn-outline" onclick="goStage(1)">← Назад</button>
+        <button class="btn btn-primary" onclick="goStage(3)">Далі: Відео та симулятор →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 3 -->
+  <section class="stage" id="stage-3">
+    <div class="card">
+      <h2>🎬 Етап 3. Відеопояснення та інтерактивний симулятор</h2>
+      <p>Корисні відео (відкриються у новій вкладці, анти-чит призупиниться на 3 хвилини):</p>
+      <div class="video-links">
+        <button class="btn btn-outline btn-sm" onclick="openSafeVideo('https://www.youtube.com/results?search_query=рівномірний+рух+по+колу+період+обертання+фізика+7+клас+Бар%27яхтар')">▶ Рівномірний рух по колу. Період обертання (Бар’яхтар)</button>
+        <button class="btn btn-outline btn-sm" onclick="openSafeVideo('https://www.youtube.com/results?search_query=рух+по+колу+приклади+і+задачі+7+клас')">▶ Рух по колу: приклади і задачі</button>
+      </div>
+
+      <h3>🧪 Симулятор: Обертова модель точки по колу</h3>
+      <div class="sim-layout">
+        <canvas id="circleCanvas" class="sim-canvas" width="520" height="320"></canvas>
+        <div class="sim-panel">
+          <label>Період обертання: T = <span id="lblT">4</span> с</label>
+          <input type="range" id="simT" min="1" max="10" step="0.5" value="4" oninput="updateCircleParams()">
+          <label>Радіус кола: R = <span id="lblR">100</span> px</label>
+          <input type="range" id="simR" min="50" max="130" step="5" value="100" oninput="updateCircleParams()">
+
+          <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" id="btnToggleSim" onclick="toggleCircleSim()">⏸ Пауза</button>
+            <button class="btn btn-outline btn-sm" onclick="resetCircleSim()">↺ Скинути</button>
+          </div>
+
+          <div class="sim-stats">
+            <div class="stat-tile"><div class="stat-label">Час t</div><div class="stat-val" id="simTime">0.0 с</div></div>
+            <div class="stat-tile"><div class="stat-label">Обертів N</div><div class="stat-val" id="simRevs">0</div></div>
+          </div>
+          <div class="stat-tile" style="margin-top:8px;">
+            <div class="stat-label">Перевірка T = t / N</div>
+            <div class="stat-val" id="simCheck" style="font-size:1rem;">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-outline" onclick="goStage(2)">← Назад</button>
+        <button class="btn btn-primary" onclick="goStage(4)">Далі: Тренувальні вправи →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 4 -->
+  <section class="stage" id="stage-4">
+    <div class="card">
+      <h2>🛠️ Етап 4. Різноманітні тренувальні вправи</h2>
+
+      <div class="exercise-block">
+        <h3>Вправа 1. Період обертання стрілок годинника</h3>
+        <div class="ex-row"><span>Секундна стрілка:</span>
+          <select id="ck1" class="ex-select"><option value="">— Оберіть —</option><option value="60s">60 с (1 хв)</option><option value="60m">60 хв (1 год)</option><option value="12h">12 год</option></select></div>
+        <div class="ex-row"><span>Хвилинна стрілка:</span>
+          <select id="ck2" class="ex-select"><option value="">— Оберіть —</option><option value="60s">60 с (1 хв)</option><option value="60m">60 хв (1 год)</option><option value="12h">12 год</option></select></div>
+        <div class="ex-row"><span>Годинна стрілка:</span>
+          <select id="ck3" class="ex-select"><option value="">— Оберіть —</option><option value="60s">60 с (1 хв)</option><option value="60m">60 хв (1 год)</option><option value="12h">12 год</option></select></div>
+        <button class="btn btn-outline btn-sm" style="margin-top:12px;" onclick="checkEx1()">Перевірити</button>
+        <div class="feedback" id="fbEx1"></div>
+      </div>
+
+      <div class="exercise-block">
+        <h3>Вправа 2. Обчисли за формулою</h3>
+        <div class="ex-row"><span>Колесо зробило 10 обертів за 20 с. Який період T?</span><span><input type="number" step="0.1" id="ca1" class="ex-input"> с</span></div>
+        <div class="ex-row"><span>Період обертання T = 5 с. Скільки обертів N тіло зробить за 1 хвилину (60 с)?</span><span><input type="number" step="1" id="ca2" class="ex-input"> об.</span></div>
+        <button class="btn btn-outline btn-sm" style="margin-top:12px;" onclick="checkEx2()">Перевірити</button>
+        <div class="feedback" id="fbEx2"></div>
+      </div>
+
+      <div class="exercise-block">
+        <h3>Вправа 3. Правда чи Хиба?</h3>
+        <div class="ex-row"><span>1. Траєкторією рівномірного руху по колу є пряма лінія.</span>
+          <select id="tf1" class="ex-select"><option value="">— Оберіть —</option><option value="true">Правда</option><option value="false">Хиба</option></select></div>
+        <div class="ex-row"><span>2. Період обертання вимірюється в секундах (СІ).</span>
+          <select id="tf2" class="ex-select"><option value="">— Оберіть —</option><option value="true">Правда</option><option value="false">Хиба</option></select></div>
+        <div class="ex-row"><span>3. Чим менший період обертання, тим повільніше обертається тіло.</span>
+          <select id="tf3" class="ex-select"><option value="">— Оберіть —</option><option value="true">Правда</option><option value="false">Хиба</option></select></div>
+        <button class="btn btn-outline btn-sm" style="margin-top:12px;" onclick="checkEx3()">Перевірити</button>
+        <div class="feedback" id="fbEx3"></div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-outline" onclick="goStage(3)">← Назад</button>
+        <button class="btn btn-primary" onclick="goStage(5)">Далі: Підсумковий тест →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 5 -->
+  <section class="stage" id="stage-5">
+    <div class="card">
+      <h2>📝 Етап 5. Підсумковий тест (6 запитань)</h2>
+      <p>Правильні відповіді та розбір помилок з’являться лише після натискання кнопки «Завершити тест».</p>
+      <div id="quizContainer"></div>
+      <div class="nav-buttons">
+        <button class="btn btn-outline" onclick="goStage(4)">← Назад</button>
+        <button class="btn btn-danger" onclick="finishQuiz()">Завершити тест та отримати звіт</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 6 -->
+  <section class="stage" id="stage-6">
+    <div class="card">
+      <h2>📊 Етап 6. Підсумки, самоперевірка та звіт</h2>
+      <div id="reportHeader" style="margin-bottom:14px; font-size:1.05rem;"></div>
+      <div class="report-grid">
+        <div class="report-item"><div class="stat-label">Оцінка (12-бальна)</div><div class="report-num" id="repGrade">—</div></div>
+        <div class="report-item"><div class="stat-label">Правильних відповідей</div><div class="report-num" id="repCorrect">—</div></div>
+        <div class="report-item"><div class="stat-label">Витрачений час</div><div class="report-num" id="repTime">—</div></div>
+        <div class="report-item"><div class="stat-label">Порушень (перемикань)</div><div class="report-num" id="repViolations">—</div></div>
+      </div>
+      <div class="info-box" id="repTopics"></div>
+      <h3>🔍 Детальна самоперевірка відповідей</h3>
+      <div id="reviewContainer"></div>
+      <div class="nav-buttons no-print">
+        <button class="btn btn-accent" onclick="window.print()">🖨️ Зберегти / Роздрукувати звіт (PDF)</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Violation Modal -->
+<div class="modal-backdrop" id="violationModal">
+  <div class="modal">
+    <h3>⚠️ Попередження анти-читу!</h3>
+    <p>Виявлено перемикання вкладки або згортання вікна браузера. Це порушення зафіксовано та буде відображено у вашому звіті.</p>
+    <p style="font-weight:700; margin-bottom:16px;">Загальна кількість порушень: <span id="modalViolCount">0</span></p>
+    <button class="btn btn-primary" onclick="closeModal()">Повернутися до уроку</button>
+  </div>
+</div>
+
+<script>
+  let totalSeconds = 45 * 60;
+  let elapsedSeconds = 0;
+  let timerInterval = null;
+  let violations = 0;
+  let lessonStarted = false;
+  let safeVideoUntil = 0;
+  let quizFinished = false;
+  let currentStage = 1;
+
+  // Anti-cheat
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('keydown', e => {
+    if (!lessonStarted) return;
+    const k = e.key.toLowerCase();
+    if (e.key === 'F12' || ((e.ctrlKey || e.metaKey) && ['c','v','x','u','s','p'].includes(k))) {
+      e.preventDefault();
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!lessonStarted || quizFinished) return;
+    if (document.hidden && Date.now() > safeVideoUntil) {
+      violations++;
+      document.getElementById('violationBadge').textContent = 'Порушень: ' + violations;
+      document.getElementById('violationBadge').classList.add('bad');
+      document.getElementById('modalViolCount').textContent = violations;
+      document.getElementById('violationModal').classList.add('open');
+    }
+  });
+  function closeModal() { document.getElementById('violationModal').classList.remove('open'); }
+  function openSafeVideo(url) {
+    safeVideoUntil = Date.now() + 3 * 60 * 1000;
+    window.open(url, '_blank', 'noopener');
+  }
+
+  function startLesson() {
+    const name = document.getElementById('studentName').value.trim();
+    const cls = document.getElementById('studentClass').value.trim();
+    if (!name || !cls) { alert('Будь ласка, введіть прізвище, ім’я та клас!'); return; }
+    lessonStarted = true;
+    document.getElementById('greetName').textContent = name + ' (' + cls + ')';
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('topbar').style.display = 'block';
+    document.getElementById('lessonArea').style.display = 'block';
+    updateProgress();
+    updateCircleParams();
+    renderQuiz();
+    timerInterval = setInterval(tickTimer, 1000);
+    lastAnimTs = performance.now();
+    requestAnimationFrame(animateCircle);
+  }
+
+  function tickTimer() {
+    if (totalSeconds <= 0) {
+      clearInterval(timerInterval);
+      if (!quizFinished) finishQuiz(true);
+      return;
+    }
+    totalSeconds--;
+    elapsedSeconds++;
+    const m = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+    const s = (totalSeconds % 60).toString().padStart(2, '0');
+    document.getElementById('timerDisplay').textContent = m + ':' + s;
+    const tb = document.getElementById('timerBox');
+    if (totalSeconds <= 300) tb.className = 'timer-box danger';
+    else if (totalSeconds <= 600) tb.className = 'timer-box warning';
+  }
+
+  function goStage(num) {
+    if (num === 6 && !quizFinished) {
+      alert('Спершу завершіть підсумковий тест на Етапі 5.');
+      return;
+    }
+    currentStage = num;
+    document.querySelectorAll('.stage').forEach(el => el.classList.remove('active'));
+    document.getElementById('stage-' + num).classList.add('active');
+    document.querySelectorAll('.stage-pill').forEach((p, idx) => {
+      p.classList.remove('active');
+      if (idx + 1 < num) p.classList.add('done');
+      if (idx + 1 === num) p.classList.add('active');
+    });
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function updateProgress() {
+    document.getElementById('progressFill').style.width = ((currentStage / 6) * 100) + '%';
+  }
+
+  // Circle Simulator
+  let simRunning = true;
+  let simTime = 0;
+  let simAngle = 0;
+  let simPeriod = 4;
+  let simRadius = 100;
+  let lastAnimTs = performance.now();
+
+  function updateCircleParams() {
+    simPeriod = parseFloat(document.getElementById('simT').value);
+    simRadius = parseFloat(document.getElementById('simR').value);
+    document.getElementById('lblT').textContent = simPeriod;
+    document.getElementById('lblR').textContent = simRadius;
+  }
+  function toggleCircleSim() {
+    simRunning = !simRunning;
+    document.getElementById('btnToggleSim').textContent = simRunning ? '⏸ Пауза' : '▶ Старт';
+    lastAnimTs = performance.now();
+  }
+  function resetCircleSim() {
+    simTime = 0; simAngle = 0;
+    document.getElementById('simTime').textContent = '0.0 с';
+    document.getElementById('simRevs').textContent = '0';
+    document.getElementById('simCheck').textContent = '—';
+  }
+
+  function animateCircle(ts) {
+    const dt = (ts - lastAnimTs) / 1000;
+    lastAnimTs = ts;
+    if (simRunning && lessonStarted) {
+      simTime += dt;
+      simAngle = (simTime / simPeriod) * Math.PI * 2;
+    }
+    const canvas = document.getElementById('circleCanvas');
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2, cy = canvas.height / 2;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Orbit
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.arc(cx, cy, simRadius, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Start marker
+      ctx.fillStyle = '#16a34a';
+      ctx.beginPath(); ctx.arc(cx + simRadius, cy, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#166534'; ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('Старт', cx + simRadius + 10, cy + 4);
+
+      // Center
+      ctx.fillStyle = '#475569';
+      ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
+
+      // Particle position
+      const px = cx + simRadius * Math.cos(simAngle);
+      const py = cy + simRadius * Math.sin(simAngle);
+
+      // Radius vector
+      ctx.strokeStyle = '#4f46e5'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+
+      // Particle
+      ctx.fillStyle = '#2563eb';
+      ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fill();
+
+      // Update stats
+      const revs = Math.floor(simTime / simPeriod);
+      document.getElementById('simTime').textContent = simTime.toFixed(1) + ' с';
+      document.getElementById('simRevs').textContent = revs;
+      if (revs >= 1) {
+        document.getElementById('simCheck').textContent = `${simTime.toFixed(1)} / ${revs} ≈ ${(simTime / revs).toFixed(1)} с`;
+      }
+    }
+    requestAnimationFrame(animateCircle);
+  }
+
+  // Exercises
+  function checkEx1() {
+    const ok = document.getElementById('ck1').value === '60s' &&
+               document.getElementById('ck2').value === '60m' &&
+               document.getElementById('ck3').value === '12h';
+    const fb = document.getElementById('fbEx1');
+    if (ok) { fb.className = 'feedback ok'; fb.textContent = '✅ Відмінно! Секундна — 60 с, хвилинна — 60 хв, годинна — 12 год.'; }
+    else { fb.className = 'feedback err'; fb.textContent = '❌ Подумайте, за скільки часу кожна стрілка робить повний оберт по циферблату.'; }
+  }
+  function checkEx2() {
+    const a1 = parseFloat(document.getElementById('ca1').value);
+    const a2 = parseFloat(document.getElementById('ca2').value);
+    const fb = document.getElementById('fbEx2');
+    if (a1 === 2 && a2 === 12) { fb.className = 'feedback ok'; fb.textContent = '✅ Правильно! T = 20 / 10 = 2 с; N = 60 / 5 = 12 обертів.'; }
+    else { fb.className = 'feedback err'; fb.textContent = '❌ Підказка: T = t / N, N = t / T.'; }
+  }
+  function checkEx3() {
+    const ok = document.getElementById('tf1').value === 'false' &&
+               document.getElementById('tf2').value === 'true' &&
+               document.getElementById('tf3').value === 'false';
+    const fb = document.getElementById('fbEx3');
+    if (ok) { fb.className = 'feedback ok'; fb.textContent = '✅ Супер! Усі твердження оцінено безпомилково.'; }
+    else { fb.className = 'feedback err'; fb.textContent = '❌ Перевірте: траєкторія — коло; чим менший період, тим ШВИДШЕ обертається тіло.'; }
+  }
+
+  // Quiz (6 items)
+  const quizData = [
+    {
+      id: 'q1', type: 'mcq', topic: 'Траєкторія руху по колу',
+      text: '1. Якою є траєкторія рівномірного руху матеріальної точки по колу?',
+      options: ['Коло', 'Пряма лінія', 'Ламана лінія', 'Крива довільної форми'],
+      answer: 'Коло',
+      explain: 'Назва руху прямо вказує на те, що траєкторія — це коло.'
+    },
+    {
+      id: 'q2', type: 'mcq', topic: 'Означення періоду обертання',
+      text: '2. Період обертання — це фізична величина, яка дорівнює:',
+      options: ['Часу одного повного оберту', 'Кількості обертів за одну секунду', 'Довжині кола', 'Шляху, пройденому за 1 хвилину'],
+      answer: 'Часу одного повного оберту',
+      explain: 'Період T = t / N — це час, протягом якого тіло здійснює один повний оберт.'
+    },
+    {
+      id: 'q3', type: 'mcq', topic: 'Одиниці СІ',
+      text: '3. Яка одиниця періоду обертання в системі СІ?',
+      options: ['Секунда (с)', 'Метр (м)', 'Хвилина (хв)', 'Оберт за секунду (об/с)'],
+      answer: 'Секунда (с)',
+      explain: 'Період — це час, тому в СІ він вимірюється в секундах.'
+    },
+    {
+      id: 'q4', type: 'mcq', topic: 'Формула періоду',
+      text: '4. За якою формулою обчислюється період обертання?',
+      options: ['T = t / N', 'T = N / t', 'T = N · t', 'T = 2πR'],
+      answer: 'T = t / N',
+      explain: 'Щоб знайти час одного оберту, весь час t ділимо на кількість обертів N.'
+    },
+    {
+      id: 'q5', type: 'num', topic: 'Розрахункові задачі (T)',
+      text: '5. Вентилятор здійснює 30 повних обертів за 15 с. Знайдіть період обертання лопатей (у секундах):',
+      answer: 0.5, tol: 0.05,
+      explain: 'T = t / N = 15 / 30 = 0,5 с.'
+    },
+    {
+      id: 'q6', type: 'num', topic: 'Розрахункові задачі (N)',
+      text: '6. Карусель обертається з періодом 6 с. Скільки повних обертів вона зробить за 1 хвилину (60 с)?',
+      answer: 10, tol: 0.1,
+      explain: 'N = t / T = 60 / 6 = 10 обертів.'
+    }
+  ];
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function renderQuiz() {
+    const box = document.getElementById('quizContainer');
+    box.innerHTML = '';
+    quizData.forEach(q => {
+      const div = document.createElement('div');
+      div.className = 'quiz-q';
+      let html = `<p>${q.text}</p>`;
+      if (q.type === 'mcq') {
+        shuffle(q.options).forEach(opt => {
+          html += `<label class="quiz-option"><input type="radio" name="${q.id}" value="${opt}"> <span>${opt}</span></label>`;
+        });
+      } else {
+        html += `<input type="number" step="0.1" id="${q.id}_num" class="ex-input" placeholder="Число">`;
+      }
+      div.innerHTML = html;
+      box.appendChild(div);
+    });
+  }
+
+  function finishQuiz(auto = false) {
+    if (quizFinished) return;
+    quizFinished = true;
+    clearInterval(timerInterval);
+
+    let correct = 0;
+    const wrongTopics = [];
+    const reviewBox = document.getElementById('reviewContainer');
+    reviewBox.innerHTML = '';
+
+    quizData.forEach(q => {
+      let isOk = false, userAns = '—';
+      if (q.type === 'mcq') {
+        const sel = document.querySelector(`input[name="${q.id}"]:checked`);
+        if (sel) { userAns = sel.value; isOk = sel.value === q.answer; }
+      } else {
+        const val = parseFloat(document.getElementById(q.id + '_num').value);
+        if (!isNaN(val)) { userAns = val; isOk = Math.abs(val - q.answer) <= q.tol; }
+      }
+      if (isOk) correct++;
+      else wrongTopics.push(q.topic);
+
+      const item = document.createElement('div');
+      item.className = 'review-item' + (isOk ? ' ok' : '');
+      item.innerHTML = `<strong>${isOk ? '✅' : '❌'} ${q.text}</strong><br>
+        Ваша відповідь: <em>${userAns}</em> | Правильна: <strong>${q.answer}</strong><br>
+        <span style="color:#334155;">Пояснення: ${q.explain}</span>`;
+      reviewBox.appendChild(item);
+    });
+
+    const grade = Math.round((correct / quizData.length) * 12);
+    const mm = Math.floor(elapsedSeconds / 60);
+    const ss = elapsedSeconds % 60;
+    const name = document.getElementById('studentName').value.trim();
+    const cls = document.getElementById('studentClass').value.trim();
+
+    document.getElementById('reportHeader').innerHTML = `<strong>Учень:</strong> ${name} &nbsp;|&nbsp; <strong>Клас:</strong> ${cls} &nbsp;|&nbsp; <strong>Дата:</strong> ${new Date().toLocaleDateString('uk-UA')}` + (auto ? ' <span style="color:#dc2626;">(Час вичерпано автоматично)</span>' : '');
+    document.getElementById('repGrade').textContent = grade + ' / 12';
+    document.getElementById('repCorrect').textContent = correct + ' / ' + quizData.length;
+    document.getElementById('repTime').textContent = `${mm} хв ${ss} с`;
+    document.getElementById('repViolations').textContent = violations;
+
+    const repTopics = document.getElementById('repTopics');
+    if (wrongTopics.length === 0) {
+      repTopics.innerHTML = '<strong>🎉 Відмінно!</strong> Ви бездоганно засвоїли тему «Рівномірний рух матеріальної точки по колу. Період обертання»!';
+    } else {
+      repTopics.innerHTML = '<strong>📌 Рекомендовано повторити:</strong> ' + [...new Set(wrongTopics)].join(', ') + '.';
+    }
+    goStage(6);
+  }
+</script>
+</body>
+</html>
